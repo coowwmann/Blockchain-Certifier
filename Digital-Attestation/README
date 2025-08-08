@@ -1,0 +1,185 @@
+# SecureDocChain - Digital Document Notarization System
+
+A comprehensive blockchain-based notarization platform built on Stacks that provides cryptographic proof of document existence, integrity verification, and timestamped authentication through authorized digital notaries.
+
+##  Features
+
+- **Immutable Document Registry**: Store cryptographic hashes of documents on the blockchain
+- **Authorized Notary System**: Only certified notaries can notarize documents
+- **Timestamp Authentication**: Block-height based timestamping for verifiable chronological order
+- **Digital Signatures**: Support for cryptographic signatures (up to 65 bytes)
+- **Document Ownership Tracking**: Clear ownership records and verification
+- **Revocation System**: Ability to revoke document certifications when needed
+- **Batch Verification**: Verify multiple documents simultaneously
+- **Administrative Controls**: System-wide operational controls and notary management
+
+##  Architecture
+### Core Components
+
+1. **Document Registry**: Maps document hashes to notarization records
+2. **Notary Registry**: Manages authorized notaries and their statistics
+3. **Ownership Index**: Tracks document ownership relationships
+4. **Validation Layer**: Comprehensive input validation and security checks
+
+### Data Structures
+
+```clarity
+;; Document Record
+{
+  document-owner: principal,
+  certifying-notary: principal,
+  notarization-timestamp: uint,
+  blockchain-height: uint,
+  cryptographic-signature: (optional (buff 65)),
+  document-metadata: (string-utf8 256),
+  revocation-status: bool,
+  last-updated: uint
+}
+
+;; Notary Record
+{
+  authorization-status: bool,
+  certification-timestamp: uint,
+  authorizing-principal: principal,
+  total-documents-notarized: uint
+}
+```
+
+##  Getting Started
+
+### Prerequisites
+
+- [Clarinet](https://github.com/hirosystems/clarinet) - Stacks development environment
+- Node.js and npm (for testing)
+
+### Installation
+
+1. Clone the repository:
+```bash
+git clone <repository-url>
+cd securedocchain
+```
+
+2. Install dependencies:
+```bash
+npm install
+```
+
+3. Check the contract:
+```bash
+clarinet check
+```
+
+4. Run tests:
+```bash
+npm test
+```
+
+##  Usage
+### For Contract Deployer
+
+#### Register a New Notary
+```clarity
+(contract-call? .crypto-notarization register-certified-notary 'SP1234567890ABCDEF)
+```
+
+#### Revoke Notary Authorization
+```clarity
+(contract-call? .crypto-notarization revoke-notary-certification 'SP1234567890ABCDEF)
+```
+
+#### System Administration
+```clarity
+;; Pause system operations
+(contract-call? .crypto-notarization suspend-system-operations)
+
+;; Resume system operations
+(contract-call? .crypto-notarization resume-system-operations)
+
+;; Update contract version
+(contract-call? .crypto-notarization update-contract-version "v2.0.0")
+```
+
+### For Authorized Notaries
+#### Notarize a Document
+```clarity
+(contract-call? .crypto-notarization execute-document-notarization 
+  0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef12
+  'SP2345678901BCDEF1234567890ABCDEF12345678
+  u"Legal contract between parties A and B"
+  (some 0x304502210089abcdef...))
+```
+
+#### Revoke Document Certification
+```clarity
+(contract-call? .crypto-notarization revoke-document-certification
+  0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef12)
+```
+
+### For Document Owners
+
+#### Update Document Metadata
+```clarity
+(contract-call? .crypto-notarization update-document-supplementary-metadata
+  0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef12
+  u"Updated metadata information")
+```
+
+### For Anyone (Read-Only Functions)
+#### Verify Document Authenticity
+```clarity
+(contract-call? .crypto-notarization verify-document-authenticity
+  0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef12)
+```
+
+#### Check Document Ownership
+```clarity
+(contract-call? .crypto-notarization check-document-ownership-status
+  'SP2345678901BCDEF1234567890ABCDEF12345678
+  0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef12)
+```
+
+#### Get System Statistics
+```clarity
+;; Total notarized documents
+(contract-call? .crypto-notarization get-total-notarized-documents-count)
+
+;; Total certified notaries
+(contract-call? .crypto-notarization get-total-certified-notaries-count)
+
+;; Check system status
+(contract-call? .crypto-notarization check-system-operational-status)
+```
+
+##  Security Features
+### Input Validation
+- Document hash format validation (32 bytes)
+- Metadata length limits (256 characters)
+- Digital signature format validation (64-65 bytes)
+- Principal validation to prevent unauthorized access
+
+### Access Controls
+- Only contract deployer can manage notaries
+- Only authorized notaries can notarize documents
+- Document owners can update their own metadata
+- Multi-level authorization for sensitive operations
+
+### Data Integrity
+- Immutable document hashes
+- Tamper-evident timestamps using block height
+- Cryptographic signature verification
+- Revocation tracking for audit trails
+
+##  Error Codes
+
+| Code | Constant | Description |
+|------|----------|-------------|
+| u100 | ERR-UNAUTHORIZED-ACCESS | Caller lacks required permissions |
+| u101 | ERR-DOCUMENT-ALREADY-EXISTS | Document hash already notarized |
+| u102 | ERR-DOCUMENT-NOT-FOUND | Document hash not found in registry |
+| u103 | ERR-INVALID-DOCUMENT-HASH | Invalid document hash format |
+| u104 | ERR-DOCUMENT-ALREADY-NOTARIZED | Document already has notarization |
+| u105 | ERR-INVALID-DIGITAL-SIGNATURE | Invalid digital signature format |
+| u106 | ERR-NOTARY-NOT-AUTHORIZED | Notary lacks authorization |
+| u107 | ERR-CONTRACT-IS-PAUSED | System operations suspended |
+| u108 | ERR-DOCUMENT-IS-REVOKED | Document certification revoked |
